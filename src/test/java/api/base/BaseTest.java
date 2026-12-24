@@ -1,9 +1,13 @@
 package api.base;
 
+import api.models.Reservation;
+import api.models.ReserveTableRequest;
 import api.models.Table;
 import api.models.TableRequest;
 import api.specs.RequestSpecs;
+import api.utils.Bookings;
 import api.utils.TestDataReader;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 
 import java.util.List;
@@ -13,6 +17,7 @@ import static api.specs.Operation.CANCEL_RESERVATION;
 import static api.specs.Operation.CREATE_TABLE;
 import static api.specs.Operation.DELETE_TABLE;
 import static api.specs.Operation.LIST_RESERVATIONS;
+import static api.specs.Operation.RESERVE_TABLE;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.oneOf;
@@ -43,6 +48,17 @@ public abstract class BaseTest {
 
     /** For a table that the test added itself. */
     protected void removeAfterwards(Long tableId) { ownTables.add(tableId); }
+
+    /** Sends a booking through the route that recognises retries. The caller checks the response. */
+    protected Response reserve(Long tableId, String idempotencyKey, ReserveTableRequest booking) {
+        return given().spec(RequestSpecs.apiWithKey(idempotencyKey)).body(booking)
+                .when().post(RESERVE_TABLE.path(), tableId);
+    }
+
+    /** A booking that must succeed, as the starting point for a test. */
+    protected Reservation book(Long tableId, ReserveTableRequest booking) {
+        return reserve(tableId, Bookings.newKey(), booking).then().statusCode(201).extract().as(Reservation.class);
+    }
 
     /** The ids of the reservations that now stand for this table, whichever route made them. */
     protected List<Long> reservationsFor(Long tableId) {
