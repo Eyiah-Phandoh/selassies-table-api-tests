@@ -79,7 +79,8 @@ class RetrySafetyTest extends BaseTest {
             String key = Bookings.newKey();
             ReserveTableRequest booking = BOOKING.withDate(BOOKING.date().plusDays(round));
 
-            List<Response> responses = Together.runCopies(5, () -> reserve(tableId, key, booking));
+            List<Response> responses = Together.runCopies(
+                    "Sending one booking with one key", 5, () -> reserve(tableId, key, booking));
 
             responses.forEach(response -> response.then().spec(documented(RESERVE_TABLE, 201)));
             assertEquals(1, responses.stream().map(response -> response.as(Reservation.class)).distinct().count());

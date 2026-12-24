@@ -73,7 +73,7 @@ public abstract class BaseTest {
         for (Long tableId : ownTables) {
             reservationsFor(tableId).forEach(id -> given().spec(RequestSpecs.api())
                     .when().delete(CANCEL_RESERVATION.path(), id)
-                    .then().statusCode(204));
+                    .then().statusCode(is(oneOf(204, 404))));
             given().spec(RequestSpecs.api())
                     .when().delete(DELETE_TABLE.path(), tableId)
                     .then().statusCode(is(oneOf(204, 404)));
