@@ -79,7 +79,7 @@ class RetrySafetyTest extends BaseTest {
             String key = Bookings.newKey();
             ReserveTableRequest booking = BOOKING.withDate(BOOKING.date().plusDays(round));
 
-            List<Response> responses = Together.run(5, () -> reserve(tableId, key, booking));
+            List<Response> responses = Together.runCopies(5, () -> reserve(tableId, key, booking));
 
             responses.forEach(response -> response.then().spec(documented(RESERVE_TABLE, 201)));
             assertEquals(1, responses.stream().map(response -> response.as(Reservation.class)).distinct().count());
@@ -95,11 +95,12 @@ class RetrySafetyTest extends BaseTest {
     void retryAfterChange() {
         Long tableId = addTable().id();
         String key = Bookings.newKey();
-        Reservation booked = reserve(tableId, key, BOOKING).then().statusCode(201).extract().as(Reservation.class);
+        Reservation booked = reserve(tableId, key, BOOKING)
+                .then().spec(documented(RESERVE_TABLE, 201)).extract().as(Reservation.class);
         Reservation changed =
                 given().spec(api()).body(Bookings.changed().forTable(tableId))
                 .when().put(UPDATE_RESERVATION.path(), booked.id())
-                .then().statusCode(200).extract().as(Reservation.class);
+                .then().spec(documented(UPDATE_RESERVATION, 200)).extract().as(Reservation.class);
 
         Reservation retried =
                 reserve(tableId, key, BOOKING)
@@ -116,10 +117,11 @@ class RetrySafetyTest extends BaseTest {
     void retryAfterCancellation() {
         Long tableId = addTable().id();
         String key = Bookings.newKey();
-        Reservation booked = reserve(tableId, key, BOOKING).then().statusCode(201).extract().as(Reservation.class);
+        Reservation booked = reserve(tableId, key, BOOKING)
+                .then().spec(documented(RESERVE_TABLE, 201)).extract().as(Reservation.class);
         given().spec(api())
         .when().delete(CANCEL_RESERVATION.path(), booked.id())
-        .then().statusCode(204);
+        .then().spec(documented(CANCEL_RESERVATION, 204));
 
         reserve(tableId, key, BOOKING)
         .then().spec(refusal(RESERVE_TABLE, 409, "BOOKING_CANCELLED"));
@@ -134,7 +136,8 @@ class RetrySafetyTest extends BaseTest {
     void keyReusedWithOneChange(String changedField, ReserveTableRequest changed) {
         Long tableId = addTable().id();
         String key = Bookings.newKey();
-        Reservation booked = reserve(tableId, key, BOOKING).then().statusCode(201).extract().as(Reservation.class);
+        Reservation booked = reserve(tableId, key, BOOKING)
+                .then().spec(documented(RESERVE_TABLE, 201)).extract().as(Reservation.class);
 
         reserve(tableId, key, changed)
         .then().spec(refusal(RESERVE_TABLE, 422, "KEY_REUSED"))
@@ -151,7 +154,8 @@ class RetrySafetyTest extends BaseTest {
         Long tableId = addTable().id();
         Long otherTableId = addTable().id();
         String key = Bookings.newKey();
-        Reservation booked = reserve(tableId, key, BOOKING).then().statusCode(201).extract().as(Reservation.class);
+        Reservation booked = reserve(tableId, key, BOOKING)
+                .then().spec(documented(RESERVE_TABLE, 201)).extract().as(Reservation.class);
 
         reserve(otherTableId, key, BOOKING)
         .then().spec(refusal(RESERVE_TABLE, 422, "KEY_REUSED"))
@@ -168,10 +172,10 @@ class RetrySafetyTest extends BaseTest {
         Long tableId = addTable().id();
         String key = Bookings.newKey();
         Reservation inTheWay = book(tableId, Bookings.anotherDiner());
-        reserve(tableId, key, BOOKING).then().statusCode(409);
+        reserve(tableId, key, BOOKING).then().spec(refusal(RESERVE_TABLE, 409, "TABLE_TAKEN"));
         given().spec(api())
         .when().delete(CANCEL_RESERVATION.path(), inTheWay.id())
-        .then().statusCode(204);
+        .then().spec(documented(CANCEL_RESERVATION, 204));
 
         Reservation booked =
                 reserve(tableId, key, BOOKING)

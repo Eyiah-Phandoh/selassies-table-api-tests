@@ -39,7 +39,7 @@ class GetTableTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("T2: The list contains every table")
+    @DisplayName("T8: The list contains every table")
     void listsTables() {
         Table first = addTable(2);
         Table second = addTable(6);

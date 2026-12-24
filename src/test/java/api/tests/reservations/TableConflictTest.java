@@ -70,7 +70,7 @@ class TableConflictTest extends BaseTest {
         for (int round = 0; round < Together.ROUNDS; round++) {
             ReserveTableRequest booking = BOOKING.withDate(BOOKING.date().plusDays(round));
 
-            List<Response> responses = Together.run(5, () -> reserve(tableId, Bookings.newKey(), booking));
+            List<Response> responses = Together.runCopies(5, () -> reserve(tableId, Bookings.newKey(), booking));
 
             assertOneBookedAndTheRestRefused(responses, RESERVE_TABLE);
         }
@@ -150,7 +150,7 @@ class TableConflictTest extends BaseTest {
         Reservation first = book(tableId, BOOKING);
         given().spec(api())
         .when().delete(CANCEL_RESERVATION.path(), first.id())
-        .then().statusCode(204);
+        .then().spec(documented(CANCEL_RESERVATION, 204));
 
         reserve(tableId, Bookings.newKey(), Bookings.anotherDiner())
         .then().spec(documented(RESERVE_TABLE, 201));
@@ -191,7 +191,7 @@ class TableConflictTest extends BaseTest {
         for (int round = 0; round < Together.ROUNDS; round++) {
             ReserveTableRequest booking = BOOKING.withDate(BOOKING.date().plusDays(round));
 
-            List<Response> responses = Together.run(5, () -> create(booking.forTable(tableId)));
+            List<Response> responses = Together.runCopies(5, () -> create(booking.forTable(tableId)));
 
             assertOneBookedAndTheRestRefused(responses, CREATE_RESERVATION);
         }

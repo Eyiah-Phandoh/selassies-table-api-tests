@@ -111,12 +111,14 @@ A seating lasts 2 hours. The simultaneous tests here and in R2 make 20 attempts,
 | --- | --- | --- | --- |
 | O1 | `CreateReservationTest` | A valid booking | `201`, matching body, working `Location` |
 | O2 | `CreateReservationTest` | An invalid field; unreadable JSON; an unknown table | `400`, `400`, `404` |
-| O3 | `GetReservationTest` | Fetch one; list all; list by date | `200` with the right reservations |
+| O3 | `GetReservationTest` | Fetch a reservation by its id | `200` with that reservation |
 | O4 | `GetReservationTest` | An unknown id; an id that is not a number; an unreadable date | `404`, `400`, `400` |
 | O5 | `UpdateReservationTest` | Change the time, party, name and phone; save without changes | `200`, and the change is kept |
 | O6 | `UpdateReservationTest` | An unknown id or table; an invalid field; unreadable JSON or id | `404`, `400`, `400` |
 | O7 | `CancelReservationTest` | Cancel a booking | `204`, no body; it can no longer be fetched or listed |
 | O8 | `CancelReservationTest` | Cancel twice; an unknown id; an id that is not a number | `404`, `404`, `400` |
+| O9 | `GetReservationTest` | List all reservations | `200`, and the list contains the new ones |
+| O10 | `GetReservationTest` | List the reservations for one date | `200` with that date's reservations only |
 
 ### History: `ReservationHistoryTest`
 
@@ -131,12 +133,13 @@ A seating lasts 2 hours. The simultaneous tests here and in R2 make 20 attempts,
 | ID | Scenario | Expected |
 | --- | --- | --- |
 | T1 | Add a table | `201`, matching body, working `Location` |
-| T2 | Fetch one; list all | `200` with the right tables |
+| T2 | Fetch a table by its id | `200` with that table |
 | T3 | Change a table | `200`, and the change is kept |
 | T4 | Remove a table | `204`, no body; it can no longer be fetched |
 | T5 | Invalid or missing fields; unreadable JSON, on `POST` and `PUT` | `400` |
 | T6 | An unknown id, on `GET`, `PUT` and `DELETE` | `404` |
 | T7 | An id that is not a number, on `GET`, `PUT` and `DELETE` | `400` |
+| T8 | List all tables | `200`, and the list contains the new ones |
 
 ### Availability: `AvailabilityTest`
 

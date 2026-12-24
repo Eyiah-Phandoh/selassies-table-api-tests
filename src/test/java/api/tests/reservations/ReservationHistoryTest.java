@@ -14,6 +14,7 @@ import java.util.List;
 
 import static api.specs.Operation.CANCEL_RESERVATION;
 import static api.specs.Operation.GET_HISTORY;
+import static api.specs.Operation.RESERVE_TABLE;
 import static api.specs.Operation.UPDATE_RESERVATION;
 import static api.specs.RequestSpecs.api;
 import static api.specs.ResponseSpecs.documented;
@@ -37,10 +38,10 @@ class ReservationHistoryTest extends BaseTest {
         Reservation changed =
                 given().spec(api()).body(Bookings.changed().forTable(booked.tableId()))
                 .when().put(UPDATE_RESERVATION.path(), booked.id())
-                .then().statusCode(200).extract().as(Reservation.class);
+                .then().spec(documented(UPDATE_RESERVATION, 200)).extract().as(Reservation.class);
         given().spec(api())
         .when().delete(CANCEL_RESERVATION.path(), booked.id())
-        .then().statusCode(204);
+        .then().spec(documented(CANCEL_RESERVATION, 204));
 
         List<HistoryEntry> history = historyOf(booked.id());
 
@@ -56,8 +57,8 @@ class ReservationHistoryTest extends BaseTest {
         Long tableId = addTable().id();
         String key = Bookings.newKey();
         Reservation booked = reserve(tableId, key, Bookings.standard())
-                .then().statusCode(201).extract().as(Reservation.class);
-        reserve(tableId, key, Bookings.standard()).then().statusCode(201);
+                .then().spec(documented(RESERVE_TABLE, 201)).extract().as(Reservation.class);
+        reserve(tableId, key, Bookings.standard()).then().spec(documented(RESERVE_TABLE, 201));
 
         List<HistoryEntry> history = historyOf(booked.id());
 
