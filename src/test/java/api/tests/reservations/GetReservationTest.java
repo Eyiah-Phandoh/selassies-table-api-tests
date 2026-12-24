@@ -58,6 +58,7 @@ class GetReservationTest extends BaseTest {
                 .then().spec(documented(LIST_RESERVATIONS, 200)).extract().jsonPath().getList("$", Reservation.class);
 
         assertThat(all, hasItems(first, second));
+        assertNoneListedTwice(all.stream().map(Reservation::id).toList());
     }
 
     @Test
@@ -74,6 +75,7 @@ class GetReservationTest extends BaseTest {
 
         assertThat(found, hasItem(wanted));
         assertThat(found, not(hasItem(otherDay)));
+        assertNoneListedTwice(found.stream().map(Reservation::id).toList());
         assertThat(found.stream().map(Reservation::date).toList(), everyItem(equalTo(wanted.date())));
     }
 

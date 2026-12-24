@@ -21,6 +21,7 @@ import static api.specs.Operation.RESERVE_TABLE;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.oneOf;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Gives each test tables of its own and removes them afterwards, with their reservations. No test can then
@@ -62,6 +63,10 @@ public abstract class BaseTest {
                 .when().get(LIST_RESERVATIONS.path())
                 .then().statusCode(200).extract().jsonPath()
                 .param("table", tableId).getList("findAll { it.tableId == table }.id", Long.class);
+    }
+
+    protected static void assertNoneListedTwice(List<Long> ids) {
+        assertEquals(ids.stream().distinct().toList(), ids, "each id should be listed once");
     }
 
     @AfterEach
