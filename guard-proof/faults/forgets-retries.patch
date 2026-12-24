@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/selassies/table/service/ReservationService.java b/src/main/java/com/selassies/table/service/ReservationService.java
+index 0055543..d8675a7 100644
+--- a/src/main/java/com/selassies/table/service/ReservationService.java
++++ b/src/main/java/com/selassies/table/service/ReservationService.java
+@@ -93,7 +93,7 @@ public class ReservationService {
+                 request.partySize(), request.guestName(), request.phone());
+         return locked(() -> {
+             Instant now = clock.instant();
+-            Optional<IdempotencyRecord> earlier = keys.findActive(key, now);
++            Optional<IdempotencyRecord> earlier = Optional.empty();
+             if (earlier.isPresent()) {
+                 return replay(earlier.get(), wanted);
+             }
