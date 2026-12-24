@@ -9,7 +9,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static api.specs.Operation.CANCEL_RESERVATION;
@@ -45,9 +44,11 @@ class ReservationHistoryTest extends BaseTest {
 
         List<HistoryEntry> history = historyOf(booked.id());
 
-        assertThat(history.stream().map(HistoryEntry::action).toList(), contains("CREATED", "CHANGED", "CANCELLED"));
-        assertEquals(Arrays.asList(null, booked, changed), history.stream().map(HistoryEntry::before).toList());
-        assertEquals(Arrays.asList(booked, changed, null), history.stream().map(HistoryEntry::after).toList());
+        assertThat("actions, oldest first", history.stream().map(HistoryEntry::action).toList(),
+                contains("CREATED", "CHANGED", "CANCELLED"));
+        assertValues(history, "CREATED", null, booked);
+        assertValues(history, "CHANGED", booked, changed);
+        assertValues(history, "CANCELLED", changed, null);
     }
 
     @Test
@@ -81,6 +82,14 @@ class ReservationHistoryTest extends BaseTest {
         given().spec(api())
         .when().get(GET_HISTORY.path(), "abc")
         .then().spec(errorNaming("id", GET_HISTORY, 400));
+    }
+
+    private static void assertValues(List<HistoryEntry> history, String action, Reservation before,
+                                     Reservation after) {
+        HistoryEntry entry = history.stream().filter(candidate -> candidate.action().equals(action)).findFirst()
+                .orElseThrow(() -> new AssertionError("No " + action + " entry in the history"));
+        assertEquals(before, entry.before(), "before, in the " + action + " entry");
+        assertEquals(after, entry.after(), "after, in the " + action + " entry");
     }
 
     private static List<HistoryEntry> historyOf(Long id) {
