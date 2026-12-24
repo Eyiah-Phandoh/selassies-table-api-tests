@@ -1,0 +1,14 @@
+{
+  "standard": {"label": "Test table", "seats": 4, "area": "Test area"},
+  "changed": {"label": "Moved table", "seats": 8, "area": "Garden"},
+  "invalid": [
+    {"name": "no label", "field": "label", "remove": ["label"]},
+    {"name": "an empty label", "field": "label", "set": {"label": ""}},
+    {"name": "no area", "field": "area", "remove": ["area"]},
+    {"name": "an empty area", "field": "area", "set": {"area": ""}},
+    {"name": "no seats field", "remove": ["seats"]},
+    {"name": "zero seats", "field": "seats", "set": {"seats": 0}},
+    {"name": "a negative number of seats", "field": "seats", "set": {"seats": -1}},
+    {"name": "seats written as a word", "set": {"seats": "four"}}
+  ]
+}
