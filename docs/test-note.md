@@ -1,11 +1,12 @@
 # Test note
 
-The suite has 148 tests. All of them pass against the API's commit `65ba6b1`.
+The suite has 156 tests. All of them pass against the API's commit `65ba6b1`.
 
 ## What is covered
 
 - **All 13 operations in the contract**, each with every status it documents.
-- **Retry safety and table conflicts,** including requests that arrive at the same moment.
+- **Retry safety and table conflicts,** on every route that can write a reservation, including requests that arrive
+  at the same moment.
 - **Every response body,** checked against the contract, and every success compared with what was sent.
 - **The checks themselves.** The contract check is shown to reject broken bodies, and the two guarantee tests are
   shown to fail against broken copies of the API.
@@ -17,8 +18,10 @@ The suite has 148 tests. All of them pass against the API's commit `65ba6b1`.
 - **Restarts and several copies of the API.** It keeps everything in memory, so a restart loses every booking and
   retry key. The guarantees tested here hold for one running copy only.
 - **Load.** At most five requests are sent at once for one table, which checks safety, not capacity.
-- **Rare timing faults.** Simultaneous tests can miss a race that seldom happens. They lower the risk of one, and do
-  not rule it out.
+- **Rare timing faults.** The simultaneous tests make 20 attempts each and caught the API every time its lock was
+  removed. They could still miss a race that is much harder to hit.
+- **A mix of routes at the same moment,** such as an older `PUT` against a new reservation. Each route is raced only
+  against itself.
 - **Security.** The API has no login. Anyone who can reach the history route can read guests' names and phone
   numbers, so that needs attention before it is public.
 - **Removing a table that has reservations.** The contract does not say what should happen.

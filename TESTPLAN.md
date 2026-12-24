@@ -69,12 +69,12 @@ the phone number `0209988776`.
 | R2 | Send the same booking and key several times at once | All `201` with one id; exactly one is not a replay; one reservation exists |
 | R3 | Retry after the booking was changed | `201` with the changed details; still one reservation |
 | R4 | Retry after the booking was cancelled | `409` `BOOKING_CANCELLED`; nothing is booked |
-| R5 | Reuse a key for a different booking | `422` `KEY_REUSED`; the first booking is untouched |
+| R5 | Reuse a key with only one thing changed: the date, time, party size, name, phone number or table | `422` `KEY_REUSED`; the first booking is untouched and nothing else is booked |
 | R6 | Retry with the same key after a refusal, once the table is free | `201`, not marked as a replay |
 
 ### Table conflicts: `TableConflictTest`
 
-A seating lasts 2 hours.
+A seating lasts 2 hours. The simultaneous tests here and in R2 make 20 attempts, because one can miss a race.
 
 | ID | Scenario | Expected |
 | --- | --- | --- |
@@ -87,6 +87,9 @@ A seating lasts 2 hours.
 | C7 | The older `PUT` moves a booking onto a taken table | `409` `TABLE_TAKEN`; the booking stays where it was |
 | C8 | Cancel the booking, then ask for its slot | `201` |
 | C9 | The same time on a different table | `201` |
+| C10 | Send the same older `POST` twice | `201`, then `409` `TABLE_TAKEN`; one reservation exists |
+| C11 | Several older `POST`s ask for one table at the same moment | One `201`, the rest `409`; one reservation exists |
+| C12 | Two older `PUT`s move two bookings onto one free table at the same moment | One `200`, one `409`; the refused booking stays where it was |
 
 ### Reserve a table: `ReserveTableTest`
 

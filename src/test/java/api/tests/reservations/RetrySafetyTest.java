@@ -13,10 +13,14 @@ import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 
 import static api.specs.Operation.CANCEL_RESERVATION;
+import static api.specs.Operation.GET_RESERVATION;
 import static api.specs.Operation.RESERVE_TABLE;
 import static api.specs.Operation.UPDATE_RESERVATION;
 import static api.specs.RequestSpecs.api;
@@ -70,14 +74,20 @@ class RetrySafetyTest extends BaseTest {
     @DisplayName("R2: The same request sent several times at once makes one reservation")
     void simultaneousRequestsCreateOneReservation() throws Exception {
         Long tableId = addTable().id();
-        String key = Bookings.newKey();
 
-        List<Response> responses = Together.run(5, () -> reserve(tableId, key, BOOKING));
+        for (int round = 0; round < Together.ROUNDS; round++) {
+            String key = Bookings.newKey();
+            ReserveTableRequest booking = BOOKING.withDate(BOOKING.date().plusDays(round));
 
-        responses.forEach(response -> response.then().spec(documented(RESERVE_TABLE, 201)));
-        assertEquals(1, responses.stream().map(response -> response.as(Reservation.class)).distinct().count());
-        assertEquals(1, responses.stream().filter(response -> response.header("Idempotency-Replayed") == null).count());
-        assertEquals(1, reservationsFor(tableId).size());
+            List<Response> responses = Together.run(5, () -> reserve(tableId, key, booking));
+
+            responses.forEach(response -> response.then().spec(documented(RESERVE_TABLE, 201)));
+            assertEquals(1, responses.stream().map(response -> response.as(Reservation.class)).distinct().count());
+            assertEquals(1, responses.stream()
+                    .filter(response -> response.header("Idempotency-Replayed") == null).count());
+        }
+
+        assertEquals(Together.ROUNDS, reservationsFor(tableId).size());
     }
 
     @Test
@@ -117,19 +127,39 @@ class RetrySafetyTest extends BaseTest {
         assertThat(reservationsFor(tableId), empty());
     }
 
-    @Test
-    @DisplayName("R5: A key cannot be used again for a different booking")
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("bookingsWithOneChange")
+    @DisplayName("R5: A key cannot be used again with a different")
     @Tag("negative")
-    void keyReusedForDifferentBooking() {
+    void keyReusedWithOneChange(String changedField, ReserveTableRequest changed) {
         Long tableId = addTable().id();
         String key = Bookings.newKey();
         Reservation booked = reserve(tableId, key, BOOKING).then().statusCode(201).extract().as(Reservation.class);
 
-        reserve(tableId, key, Bookings.changed())
+        reserve(tableId, key, changed)
         .then().spec(refusal(RESERVE_TABLE, 422, "KEY_REUSED"))
                 .spec(errorNaming("Idempotency-Key", RESERVE_TABLE, 422));
 
         assertThat(reservationsFor(tableId), contains(booked.id()));
+        assertEquals(booked, fetch(booked.id()));
+    }
+
+    @Test
+    @DisplayName("R5: A key cannot be used again for a different table")
+    @Tag("negative")
+    void keyReusedForDifferentTable() {
+        Long tableId = addTable().id();
+        Long otherTableId = addTable().id();
+        String key = Bookings.newKey();
+        Reservation booked = reserve(tableId, key, BOOKING).then().statusCode(201).extract().as(Reservation.class);
+
+        reserve(otherTableId, key, BOOKING)
+        .then().spec(refusal(RESERVE_TABLE, 422, "KEY_REUSED"))
+                .spec(errorNaming("Idempotency-Key", RESERVE_TABLE, 422));
+
+        assertThat(reservationsFor(otherTableId), empty());
+        assertThat(reservationsFor(tableId), contains(booked.id()));
+        assertEquals(booked, fetch(booked.id()));
     }
 
     @Test
@@ -149,5 +179,21 @@ class RetrySafetyTest extends BaseTest {
                         .header("Idempotency-Replayed", nullValue()).extract().as(Reservation.class);
 
         assertThat(reservationsFor(tableId), contains(booked.id()));
+    }
+
+    /** Each differs from the first booking in one way only, so an API that ignores that field is caught. */
+    static List<Arguments> bookingsWithOneChange() {
+        return List.of(
+                Arguments.of("date", BOOKING.withDate(BOOKING.date().plusDays(1))),
+                Arguments.of("time", BOOKING.startingAt(BOOKING.start().plusHours(3))),
+                Arguments.of("party size", BOOKING.withPartySize(BOOKING.partySize() - 1)),
+                Arguments.of("guest name", BOOKING.withGuestName(Bookings.anotherDiner().guestName())),
+                Arguments.of("phone number", BOOKING.withPhone(Bookings.anotherDiner().phone())));
+    }
+
+    private static Reservation fetch(Long id) {
+        return given().spec(api())
+                .when().get(GET_RESERVATION.path(), id)
+                .then().spec(documented(GET_RESERVATION, 200)).extract().as(Reservation.class);
     }
 }

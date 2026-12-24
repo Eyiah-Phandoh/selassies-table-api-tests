@@ -1,6 +1,7 @@
 package api.utils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -8,18 +9,29 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.IntStream;
 
-/** Runs the same action several times at the same moment. */
+/** Runs several actions at the same moment. */
 public final class Together {
+
+    /**
+     * How often to repeat a test for a race. The unsafe moment is so short that one attempt noticed a missing lock
+     * only about one time in four. Twenty attempts miss it less than one time in a hundred.
+     */
+    public static final int ROUNDS = 20;
 
     private Together() {
     }
 
+    /** Runs the same action several times. */
     public static <T> List<T> run(int times, Callable<T> action) throws Exception {
-        CountDownLatch ready = new CountDownLatch(times);
-        try (ExecutorService threads = Executors.newFixedThreadPool(times)) {
-            List<Future<T>> results = IntStream.range(0, times).mapToObj(i -> threads.submit(() -> {
+        return run(Collections.nCopies(times, action));
+    }
+
+    /** Runs each action once. The results are in the order of the actions. */
+    public static <T> List<T> run(List<Callable<T>> actions) throws Exception {
+        CountDownLatch ready = new CountDownLatch(actions.size());
+        try (ExecutorService threads = Executors.newFixedThreadPool(actions.size())) {
+            List<Future<T>> results = actions.stream().map(action -> threads.submit(() -> {
                 ready.countDown();
                 ready.await();
                 return action.call();
