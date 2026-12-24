@@ -22,9 +22,9 @@ public final class Together {
     private Together() {
     }
 
-    /** Runs the same action several times. */
-    public static <T> List<T> run(int times, Callable<T> action) throws Exception {
-        return run(Collections.nCopies(times, action));
+    /** Runs several copies of one action, all at the same moment. */
+    public static <T> List<T> runCopies(int copies, Callable<T> action) throws Exception {
+        return run(Collections.nCopies(copies, action));
     }
 
     /** Runs each action once. The results are in the order of the actions. */

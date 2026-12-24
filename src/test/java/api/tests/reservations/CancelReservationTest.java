@@ -45,7 +45,7 @@ class CancelReservationTest extends BaseTest {
         Reservation booked = book(addTable().id(), Bookings.standard());
         given().spec(api())
         .when().delete(CANCEL_RESERVATION.path(), booked.id())
-        .then().statusCode(204);
+        .then().spec(documented(CANCEL_RESERVATION, 204));
 
         given().spec(api())
         .when().delete(CANCEL_RESERVATION.path(), booked.id())

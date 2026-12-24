@@ -59,7 +59,7 @@ class AvailabilityTest extends BaseTest {
 
         given().spec(api())
         .when().delete(CANCEL_RESERVATION.path(), booked.id())
-        .then().statusCode(204);
+        .then().spec(documented(CANCEL_RESERVATION, 204));
         assertThat(search(WANTED), hasItem(table));
     }
 
