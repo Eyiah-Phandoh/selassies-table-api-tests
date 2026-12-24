@@ -52,6 +52,7 @@ class GetTableTest extends BaseTest {
                 .then().spec(documented(LIST_TABLES, 200)).extract().jsonPath().getList("$", Table.class);
 
         assertThat(tables, hasItems(first, second));
+        assertNoneListedTwice(tables.stream().map(Table::id).toList());
     }
 
     @Test

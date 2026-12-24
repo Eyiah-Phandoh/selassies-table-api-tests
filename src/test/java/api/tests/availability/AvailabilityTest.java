@@ -45,6 +45,7 @@ class AvailabilityTest extends BaseTest {
         List<Table> free = search(WANTED);
 
         assertThat(free, hasItems(small, large));
+        assertNoneListedTwice(free.stream().map(Table::id).toList());
         List<Integer> seats = free.stream().map(Table::seats).toList();
         assertEquals(seats.stream().sorted().toList(), seats);
     }

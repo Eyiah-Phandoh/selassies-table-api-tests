@@ -117,8 +117,8 @@ A seating lasts 2 hours. The simultaneous tests here and in R2 make 20 attempts,
 | O6 | `UpdateReservationTest` | An unknown id or table; an invalid field; unreadable JSON or id | `404`, `400`, `400` |
 | O7 | `CancelReservationTest` | Cancel a booking | `204`, no body; it can no longer be fetched or listed |
 | O8 | `CancelReservationTest` | Cancel twice; an unknown id; an id that is not a number | `404`, `404`, `400` |
-| O9 | `GetReservationTest` | List all reservations | `200`, and the list contains the new ones |
-| O10 | `GetReservationTest` | List the reservations for one date | `200` with that date's reservations only |
+| O9 | `GetReservationTest` | List all reservations | `200`; the new ones are listed, and nothing is listed twice |
+| O10 | `GetReservationTest` | List the reservations for one date | `200` with that date's reservations only, each listed once |
 
 ### History: `ReservationHistoryTest`
 
@@ -139,13 +139,13 @@ A seating lasts 2 hours. The simultaneous tests here and in R2 make 20 attempts,
 | T5 | Invalid or missing fields; unreadable JSON, on `POST` and `PUT` | `400` |
 | T6 | An unknown id, on `GET`, `PUT` and `DELETE` | `404` |
 | T7 | An id that is not a number, on `GET`, `PUT` and `DELETE` | `400` |
-| T8 | List all tables | `200`, and the list contains the new ones |
+| T8 | List all tables | `200`; the new ones are listed, and nothing is listed twice |
 
 ### Availability: `AvailabilityTest`
 
 | ID | Scenario | Expected |
 | --- | --- | --- |
-| A1 | A free table that fits | `200`, listed, smallest first |
+| A1 | A free table that fits | `200`, listed once, smallest first |
 | A2 | A table that is taken, then freed by cancelling | Not listed, then listed |
 | A3 | A party larger than the table | Not listed |
 | A4 | Each input missing, unreadable or below its minimum; a date in the past | `400` naming the input |
