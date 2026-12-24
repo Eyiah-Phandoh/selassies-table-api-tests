@@ -1,0 +1,93 @@
+name: API tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Every night, to catch a change to the API on a day when nothing was pushed here.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      api_ref:
+        description: Branch, tag or commit of the API to test
+        default: main
+  # Lets the API's own pipeline run this suite before a change is released.
+  workflow_call:
+    inputs:
+      api_ref:
+        description: Commit of the API to test
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SUITE_REPOSITORY: Eyiah-Phandoh/selassies-table-api-tests
+  API_REPOSITORY: https://github.com/Eyiah-Phandoh/spring-web-a-selassies-table.git
+
+jobs:
+  api-tests:
+    name: Run the suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the suite
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.SUITE_REPOSITORY }}
+          ref: ${{ github.repository == env.SUITE_REPOSITORY && github.sha || 'main' }}
+
+      - name: Find the API commit to test
+        env:
+          API_REF: ${{ inputs.api_ref || 'main' }}
+        run: |
+          git clone --quiet "$API_REPOSITORY" "$RUNNER_TEMP/api"
+          git -C "$RUNNER_TEMP/api" checkout --quiet "$API_REF"
+          commit=$(git -C "$RUNNER_TEMP/api" rev-parse HEAD)
+          echo "API_SOURCE=$RUNNER_TEMP/api" >> "$GITHUB_ENV"
+          echo "API_COMMIT=$commit" >> "$GITHUB_ENV"
+          echo "Testing API commit \`$commit\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build the images
+        run: docker compose -f docker/docker-compose.yml build
+
+      # Exits with the suite's own result, so a failed test fails the job.
+      - name: Run the suite against the API
+        run: docker compose -f docker/docker-compose.yml up --no-build --exit-code-from tests
+
+      - name: Save the report and results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: target/docker-results
+          if-no-files-found: error
+
+  guard-proof:
+    name: Prove the suite catches an API that ${{ matrix.fault }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        fault: [forgets-retries, allows-double-booking]
+    steps:
+      - name: Check out the suite
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.SUITE_REPOSITORY }}
+          ref: ${{ github.repository == env.SUITE_REPOSITORY && github.sha || 'main' }}
+
+      - name: Set up Java 21 and Maven's cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Break a copy of the API and expect the suite to fail
+        env:
+          API_REPO: ${{ env.API_REPOSITORY }}
+          API_REF: ${{ inputs.api_ref || 'main' }}
+        run: bash guard-proof/prove.sh ${{ matrix.fault }}
