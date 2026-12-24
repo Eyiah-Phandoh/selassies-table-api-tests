@@ -1,0 +1,25 @@
+# From the repository root:
+#   docker compose -f docker/docker-compose.yml up --build --exit-code-from tests
+name: selassies-table-api-tests
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api.Dockerfile
+      additional_contexts:
+        # A Git address, or a folder that holds the API's source.
+        api-source: ${API_SOURCE:-https://github.com/Eyiah-Phandoh/spring-web-a-selassies-table.git#main}
+
+  tests:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      TEST_ENV: docker
+      API_COMMIT: ${API_COMMIT:-main}
+    volumes:
+      - ../target/docker-results:/results
