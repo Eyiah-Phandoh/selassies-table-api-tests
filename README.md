@@ -67,16 +67,10 @@ demand from the Actions tab.
 
 ### Running it when the API changes
 
-A push to the API's repository does not start this pipeline by itself, so today the nightly run is what notices.
-Adding this job to a workflow in the API's repository closes that gap:
-
-```yaml
-jobs:
-  api-tests:
-    uses: Eyiah-Phandoh/selassies-table-api-tests/.github/workflows/api-tests.yml@main
-    with:
-      api_ref: ${{ github.sha }}
-```
+Every push to the API's repository runs this pipeline against the pushed commit. A small workflow there,
+[`api-tests.yml`](https://github.com/Eyiah-Phandoh/spring-web-a-selassies-table/blob/main/.github/workflows/api-tests.yml),
+calls the one here. It always uses this repository's `main` branch, and its results and report appear under
+the Actions tab of the API's repository.
 
 ## Postman
 
