@@ -74,7 +74,7 @@ the phone number `0209988776`.
 
 ### Table conflicts: `TableConflictTest`
 
-A seating lasts 2 hours.
+A seating lasts 2 hours. The simultaneous tests here and in R2 make 20 attempts, because one can miss a race.
 
 | ID | Scenario | Expected |
 | --- | --- | --- |
