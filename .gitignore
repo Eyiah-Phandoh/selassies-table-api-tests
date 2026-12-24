@@ -1,0 +1,17 @@
+# Build output and generated reports
+target/
+.allure/
+allure-report/
+newman/
+
+# Local settings and secrets
+.env
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
