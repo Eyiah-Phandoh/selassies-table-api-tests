@@ -10,8 +10,7 @@ mvn -B -o test
 tests=$?
 
 mkdir -p target/allure-results
-printf 'API.address=%s\nAPI.commit=%s\n' "${API_BASE_URL:-see config}" "${API_COMMIT:-unknown}" \
-    > target/allure-results/environment.properties
+printf 'API.commit=%s\n' "${API_COMMIT:-unknown}" > target/allure-results/environment.properties
 node /opt/allure/node_modules/allure/cli.js generate target/allure-results \
     --config allurerc.mjs --output target/allure-report
 report=$?
