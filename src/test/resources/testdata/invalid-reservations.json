@@ -1,0 +1,36 @@
+{
+  "reserveTable": [
+    {"name": "no date", "field": "date", "remove": ["date"]},
+    {"name": "no time", "field": "time", "remove": ["time"]},
+    {"name": "no party size", "field": "partySize", "remove": ["partySize"]},
+    {"name": "no guest name", "field": "guestName", "remove": ["guestName"]},
+    {"name": "no phone number", "field": "phone", "remove": ["phone"]},
+    {"name": "a date that is not a date", "field": "date", "set": {"date": "tomorrow"}},
+    {"name": "a date that does not exist", "field": "date", "set": {"date": "2030-02-30"}},
+    {"name": "a time that does not exist", "field": "time", "set": {"time": "25:00"}},
+    {"name": "a party of zero", "field": "partySize", "set": {"partySize": 0}},
+    {"name": "a negative party", "field": "partySize", "set": {"partySize": -1}},
+    {"name": "a fractional party", "field": "partySize", "set": {"partySize": 2.7}},
+    {"name": "a party size sent as text", "field": "partySize", "set": {"partySize": "3"}},
+    {"name": "an empty guest name", "field": "guestName", "set": {"guestName": ""}},
+    {"name": "a guest name of 101 characters", "field": "guestName", "set": {"guestName": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}},
+    {"name": "a line break in the guest name", "field": "guestName", "set": {"guestName": "Yaa\nBoateng"}},
+    {"name": "a phone number of 9 digits", "field": "phone", "set": {"phone": "020998877"}},
+    {"name": "a phone number of 11 digits", "field": "phone", "set": {"phone": "02099887766"}},
+    {"name": "a phone number with the wrong prefix", "field": "phone", "set": {"phone": "0309988776"}},
+    {"name": "letters in the phone number", "field": "phone", "set": {"phone": "02O9988776"}}
+  ],
+  "olderRoutes": [
+    {"name": "no table", "field": "tableId", "remove": ["tableId"]},
+    {"name": "no date", "field": "date", "remove": ["date"]},
+    {"name": "no time", "field": "time", "remove": ["time"]},
+    {"name": "no party size", "remove": ["partySize"]},
+    {"name": "no guest name", "field": "guestName", "remove": ["guestName"]},
+    {"name": "no phone number", "field": "phone", "remove": ["phone"]},
+    {"name": "a party of zero", "field": "partySize", "set": {"partySize": 0}},
+    {"name": "an empty guest name", "field": "guestName", "set": {"guestName": ""}},
+    {"name": "an empty phone number", "field": "phone", "set": {"phone": ""}},
+    {"name": "a date that is not a date", "set": {"date": "tomorrow"}},
+    {"name": "a party size written as a word", "set": {"partySize": "three"}}
+  ]
+}
