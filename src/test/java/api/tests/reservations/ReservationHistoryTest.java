@@ -19,6 +19,8 @@ import static api.specs.RequestSpecs.api;
 import static api.specs.ResponseSpecs.documented;
 import static api.specs.ResponseSpecs.errorNaming;
 import static api.specs.ResponseSpecs.notFound;
+import static api.utils.BadInput.UNKNOWN_ID;
+import static api.utils.BadInput.UNREADABLE_ID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -80,7 +82,7 @@ class ReservationHistoryTest extends BaseTest {
     @Tag("negative")
     void refusesUnreadableId() {
         given().spec(api())
-        .when().get(GET_HISTORY.path(), "abc")
+        .when().get(GET_HISTORY.path(), UNREADABLE_ID)
         .then().spec(errorNaming("id", GET_HISTORY, 400));
     }
 

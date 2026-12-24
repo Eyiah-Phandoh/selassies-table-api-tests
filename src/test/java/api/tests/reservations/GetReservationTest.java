@@ -16,6 +16,8 @@ import static api.specs.RequestSpecs.api;
 import static api.specs.ResponseSpecs.documented;
 import static api.specs.ResponseSpecs.error;
 import static api.specs.ResponseSpecs.notFound;
+import static api.utils.BadInput.UNKNOWN_ID;
+import static api.utils.BadInput.UNREADABLE_ID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
@@ -48,7 +50,7 @@ class GetReservationTest extends BaseTest {
     void listsReservations() {
         Long tableId = addTable().id();
         Reservation first = book(tableId, Bookings.standard());
-        Reservation second = book(tableId, Bookings.standard().withDate(Bookings.daysFromToday(31)));
+        Reservation second = book(tableId, Bookings.standard().withDate(first.date().plusDays(1)));
 
         List<Reservation> all =
                 given().spec(api())
@@ -63,7 +65,7 @@ class GetReservationTest extends BaseTest {
     void listsReservationsForOneDate() {
         Long tableId = addTable().id();
         Reservation wanted = book(tableId, Bookings.standard());
-        Reservation otherDay = book(tableId, Bookings.standard().withDate(Bookings.daysFromToday(31)));
+        Reservation otherDay = book(tableId, Bookings.standard().withDate(wanted.date().plusDays(1)));
 
         List<Reservation> found =
                 given().spec(api()).queryParam("date", wanted.date().toString())
@@ -89,7 +91,7 @@ class GetReservationTest extends BaseTest {
     @Tag("negative")
     void refusesUnreadableId() {
         given().spec(api())
-        .when().get(GET_RESERVATION.path(), "abc")
+        .when().get(GET_RESERVATION.path(), UNREADABLE_ID)
         .then().spec(error(GET_RESERVATION, 400));
     }
 

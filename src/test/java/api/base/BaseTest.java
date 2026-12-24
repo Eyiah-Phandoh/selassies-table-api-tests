@@ -28,10 +28,6 @@ import static org.hamcrest.Matchers.oneOf;
  */
 public abstract class BaseTest {
 
-    /** No table or reservation ever has this id, because the API counts up from 1. */
-    protected static final long UNKNOWN_ID = 999_999_999L;
-    protected static final String UNREADABLE_JSON = "{not json";
-
     private final ConcurrentLinkedDeque<Long> ownTables = new ConcurrentLinkedDeque<>();
 
     /** Adds the standard four-seat table for this test. */

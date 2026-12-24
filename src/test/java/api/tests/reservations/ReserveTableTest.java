@@ -27,6 +27,9 @@ import static api.specs.ResponseSpecs.error;
 import static api.specs.ResponseSpecs.errorNaming;
 import static api.specs.ResponseSpecs.notFound;
 import static api.specs.ResponseSpecs.refusal;
+import static api.utils.BadInput.UNKNOWN_ID;
+import static api.utils.BadInput.UNREADABLE_ID;
+import static api.utils.BadInput.UNREADABLE_JSON;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.empty;
@@ -154,7 +157,7 @@ class ReserveTableTest extends BaseTest {
     @Tag("negative")
     void refusesUnreadableId() {
         given().spec(apiWithKey(Bookings.newKey())).body(VALID)
-        .when().post(RESERVE_TABLE.path(), "abc")
+        .when().post(RESERVE_TABLE.path(), UNREADABLE_ID)
         .then().spec(errorNaming("tableId", RESERVE_TABLE, 400));
     }
 

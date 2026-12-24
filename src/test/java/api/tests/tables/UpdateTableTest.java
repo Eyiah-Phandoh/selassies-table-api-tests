@@ -21,6 +21,9 @@ import static api.specs.ResponseSpecs.documented;
 import static api.specs.ResponseSpecs.error;
 import static api.specs.ResponseSpecs.errorNaming;
 import static api.specs.ResponseSpecs.notFound;
+import static api.utils.BadInput.UNKNOWN_ID;
+import static api.utils.BadInput.UNREADABLE_ID;
+import static api.utils.BadInput.UNREADABLE_JSON;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -86,7 +89,7 @@ class UpdateTableTest extends BaseTest {
     @Tag("negative")
     void refusesUnreadableId() {
         given().spec(api()).body(CHANGED)
-        .when().put(UPDATE_TABLE.path(), "abc")
+        .when().put(UPDATE_TABLE.path(), UNREADABLE_ID)
         .then().spec(error(UPDATE_TABLE, 400));
     }
 
