@@ -44,7 +44,7 @@ class GetReservationTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("O3: The list contains every reservation")
+    @DisplayName("O9: The list contains every reservation")
     void listsReservations() {
         Long tableId = addTable().id();
         Reservation first = book(tableId, Bookings.standard());
@@ -59,7 +59,7 @@ class GetReservationTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("O3: The list can be limited to one date")
+    @DisplayName("O10: The list can be limited to one date")
     void listsReservationsForOneDate() {
         Long tableId = addTable().id();
         Reservation wanted = book(tableId, Bookings.standard());
