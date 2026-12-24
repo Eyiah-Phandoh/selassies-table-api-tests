@@ -21,6 +21,7 @@ import static api.specs.RequestSpecs.api;
 import static api.specs.ResponseSpecs.documented;
 import static api.specs.ResponseSpecs.error;
 import static api.specs.ResponseSpecs.errorNaming;
+import static api.utils.BadInput.UNREADABLE_JSON;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.endsWith;

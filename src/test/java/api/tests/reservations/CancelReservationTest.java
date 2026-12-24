@@ -14,6 +14,8 @@ import static api.specs.RequestSpecs.api;
 import static api.specs.ResponseSpecs.documented;
 import static api.specs.ResponseSpecs.error;
 import static api.specs.ResponseSpecs.notFound;
+import static api.utils.BadInput.UNKNOWN_ID;
+import static api.utils.BadInput.UNREADABLE_ID;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.empty;
@@ -66,7 +68,7 @@ class CancelReservationTest extends BaseTest {
     @Tag("negative")
     void refusesUnreadableId() {
         given().spec(api())
-        .when().delete(CANCEL_RESERVATION.path(), "abc")
+        .when().delete(CANCEL_RESERVATION.path(), UNREADABLE_ID)
         .then().spec(error(CANCEL_RESERVATION, 400));
     }
 }

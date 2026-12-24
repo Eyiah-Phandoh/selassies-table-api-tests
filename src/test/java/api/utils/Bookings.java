@@ -11,6 +11,9 @@ public final class Bookings {
 
     private static final ZoneId RESTAURANT_ZONE = ZoneId.of("Africa/Accra");
 
+    /** Far enough ahead that no test comes near the present, where the API starts to refuse bookings. */
+    private static final int BOOKING_LEAD_DAYS = 30;
+
     private Bookings() {
     }
 
@@ -27,6 +30,7 @@ public final class Bookings {
     public static String newKey() { return UUID.randomUUID().toString(); }
 
     private static ReserveTableRequest booking(String entry) {
-        return TestDataReader.read("reservations.json", entry, ReserveTableRequest.class).withDate(daysFromToday(30));
+        return TestDataReader.read("reservations.json", entry, ReserveTableRequest.class)
+                .withDate(daysFromToday(BOOKING_LEAD_DAYS));
     }
 }

@@ -22,6 +22,9 @@ import static api.specs.ResponseSpecs.documented;
 import static api.specs.ResponseSpecs.error;
 import static api.specs.ResponseSpecs.errorNaming;
 import static api.specs.ResponseSpecs.notFound;
+import static api.utils.BadInput.UNKNOWN_ID;
+import static api.utils.BadInput.UNREADABLE_ID;
+import static api.utils.BadInput.UNREADABLE_JSON;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -111,7 +114,7 @@ class UpdateReservationTest extends BaseTest {
     @Tag("negative")
     void refusesUnreadableId() {
         given().spec(api()).body(Bookings.standard().forTable(addTable().id()))
-        .when().put(UPDATE_RESERVATION.path(), "abc")
+        .when().put(UPDATE_RESERVATION.path(), UNREADABLE_ID)
         .then().spec(error(UPDATE_RESERVATION, 400));
     }
 
