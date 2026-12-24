@@ -70,7 +70,8 @@ class TableConflictTest extends BaseTest {
         for (int round = 0; round < Together.ROUNDS; round++) {
             ReserveTableRequest booking = BOOKING.withDate(BOOKING.date().plusDays(round));
 
-            List<Response> responses = Together.runCopies(5, () -> reserve(tableId, Bookings.newKey(), booking));
+            List<Response> responses = Together.runCopies(
+                    "Reserving one table", 5, () -> reserve(tableId, Bookings.newKey(), booking));
 
             assertOneBookedAndTheRestRefused(responses, RESERVE_TABLE);
         }
@@ -191,7 +192,8 @@ class TableConflictTest extends BaseTest {
         for (int round = 0; round < Together.ROUNDS; round++) {
             ReserveTableRequest booking = BOOKING.withDate(BOOKING.date().plusDays(round));
 
-            List<Response> responses = Together.runCopies(5, () -> create(booking.forTable(tableId)));
+            List<Response> responses = Together.runCopies(
+                    "Reserving one table through the older route", 5, () -> create(booking.forTable(tableId)));
 
             assertOneBookedAndTheRestRefused(responses, CREATE_RESERVATION);
         }
@@ -214,7 +216,7 @@ class TableConflictTest extends BaseTest {
             Long first = book(firstTable, booking).id();
             Long second = book(secondTable, booking).id();
 
-            List<Response> responses = Together.run(List.of(
+            List<Response> responses = Together.run("Moving two reservations to one table", List.of(
                     () -> move(first, booking.forTable(wantedTable)),
                     () -> move(second, booking.forTable(wantedTable))));
 
