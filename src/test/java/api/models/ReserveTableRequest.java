@@ -25,6 +25,10 @@ public record ReserveTableRequest(LocalDate date, LocalTime time, int partySize,
         return new ReserveTableRequest(date, time, partySize, newGuestName, phone);
     }
 
+    public ReserveTableRequest withPhone(String newPhone) {
+        return new ReserveTableRequest(date, time, partySize, guestName, newPhone);
+    }
+
     /** The same booking in the form that the older routes take. */
     public ReservationRequest forTable(Long tableId) {
         return new ReservationRequest(tableId, date, time, partySize, guestName, phone);
