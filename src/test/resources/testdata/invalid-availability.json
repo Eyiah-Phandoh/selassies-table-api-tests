@@ -1,0 +1,11 @@
+{
+  "search": [
+    {"name": "no date", "field": "date", "remove": ["date"]},
+    {"name": "no time", "field": "time", "remove": ["time"]},
+    {"name": "no party size", "field": "partySize", "remove": ["partySize"]},
+    {"name": "a date that is not a date", "field": "date", "set": {"date": "tomorrow"}},
+    {"name": "a time that is not a time", "field": "time", "set": {"time": "evening"}},
+    {"name": "a party size written as a word", "field": "partySize", "set": {"partySize": "three"}},
+    {"name": "a party of zero", "field": "partySize", "set": {"partySize": 0}}
+  ]
+}
